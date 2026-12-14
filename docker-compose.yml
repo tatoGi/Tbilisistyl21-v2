@@ -9,6 +9,10 @@ services:
       - certbot-etc:/etc/letsencrypt:ro
       - certbot-www:/var/www/certbot:ro
       - laravel-storage:/var/www/html/storage/app/public:ro
+    # nginx reads the certificate only at start/reload, while certbot renews it on
+    # disk from its own container. Without this periodic reload the old cert stays
+    # in memory until it expires (this took HTTPS down on 2026-11-30).
+    command: /bin/sh -c 'while :; do sleep 6h; nginx -s reload; done & exec nginx -g "daemon off;"'
     depends_on:
       - laravel
       - nextjs
